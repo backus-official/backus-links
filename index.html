@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>빽커스 (BACKUS) · 영상 속 상품 모음</title>
+  <meta name="description" content="보이지 않는 이야기에 집중하다. 빽커스 유튜브 쇼츠 속 추천 상품을 한곳에서 확인하세요." />
+  <style>
+    :root {
+      --bg: #fbf7ee;
+      --card: #ffffff;
+      --ink: #141414;
+      --muted: #6e6a61;
+      --accent: #ea4c00;
+      --accent-soft: #fff1ea;
+      --border: #ebe3d3;
+      --shadow: 0 6px 24px rgba(20, 20, 20, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 32px 18px 48px;
+    }
+
+    .profile {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      display: block;
+      margin: 0 auto 12px;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .brand span {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .slogan {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 16px 13px 40px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .episode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .episode {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .episode-btn {
+      width: 100%;
+      background: none;
+      border: 0;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .episode-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .episode-num {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .episode-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .chevron {
+      flex-shrink: 0;
+      font-size: 13px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .episode.open .chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .episode-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .episode.open .episode-body {
+      display: block;
+    }
+
+    .product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .product-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: #faf8f3;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--ink);
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .product-link:hover,
+    .product-link:active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .product-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .product-cta {
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #ffffff;
+      border: 1px solid #f7c7af;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .disclosure {
+      margin-top: 24px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.55;
+    }
+
+    .yt-btn {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .empty {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="profile">
+      <img class="avatar" src="logo.png" alt="빽커스 로고" />
+      <h1 class="brand">빽커스 <span>BACKUS</span></h1>
+      <p class="slogan">보이지 않는 이야기에 집중하다.</p>
+      <a class="yt-btn" href="https://www.youtube.com/@backus.official" target="_blank" rel="noopener">
+        ▶ 유튜브 채널 바로가기
+      </a>
+    </header>
+
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="search" class="search-input" type="search" placeholder="영상 제목이나 상품명으로 검색..." aria-label="검색" />
+    </div>
+
+    <section id="episodes" class="episode-list">
+      <article class="episode open" data-keywords="코스트코 회원제 연회비 올리브유 종이타월 키친타올 지퍼백 커클랜드">
+        <button class="episode-btn" type="button" aria-expanded="true">
+          <div class="episode-title-wrap">
+            <span class="episode-num">1</span>
+            <span class="episode-title">코스트코는 왜 회원제를 고집하는가?</span>
+          </div>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="episode-body">
+          <div class="product-list">
+            <a class="product-link" href="https://link.coupang.com/a/jLttUkDkk0" target="_blank" rel="noopener">
+              <span class="product-name">1. 커클랜드 엑스트라버진 올리브유 2L</span>
+              <span class="product-cta">쿠팡 보기 →</span>
+            </a>
+            <a class="product-link" href="https://link.coupang.com/a/jLtawOjj1o" target="_blank" rel="noopener">
+              <span class="product-name">2. 커클랜드 시그니춰 종이타월 160매 12개</span>
+              <span class="product-cta">쿠팡 보기 →</span>
+            </a>
+            <a class="product-link" href="https://link.coupang.com/a/jLtdQbkSJw" target="_blank" rel="noopener">
+              <span class="product-name">3. 커클랜드 지퍼백 중형 264매</span>
+              <span class="product-cta">쿠팡 보기 →</span>
+            </a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <p id="empty" class="empty">일치하는 영상이나 상품이 없어요.</p>
+
+    <footer class="disclosure">
+      이 포스팅은 쿠팡 파트너스 활동의 일환으로,<br />
+      이에 따른 일정액의 수수료를 제공받습니다.
+    </footer>
+  </main>
+
+  <script>
+    document.querySelectorAll(".episode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const card = btn.closest(".episode");
+        const isOpen = card.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(isOpen));
+      });
+    });
+
+    const searchInput = document.getElementById("search");
+    const cards = Array.from(document.querySelectorAll(".episode"));
+    const emptyEl = document.getElementById("empty");
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const text = (card.textContent + " " + (card.dataset.keywords || "")).toLowerCase();
+        const match = !q || text.includes(q);
+        card.style.display = match ? "" : "none";
+        if (match) {
+          visible++;
+          if (q) {
+            card.classList.add("open");
+            card.querySelector(".episode-btn").setAttribute("aria-expanded", "true");
+          }
+        }
+      });
+      emptyEl.style.display = visible === 0 ? "block" : "none";
+    });
+  </script>
+</body>
+</html>
